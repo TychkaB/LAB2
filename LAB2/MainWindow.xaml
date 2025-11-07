@@ -1,0 +1,45 @@
+﻿<Window x:Class="LAB2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LAB2"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10">
+            <Button x:Name="GenerateClanButton" Content="Згенерувати Клан" 
+                    Click="GenerateClan_Click" Margin="0,0,10,0" Padding="10,5"/>
+            <TextBlock Text="Генератор клану для гри 'Бій Кланів'" 
+                       FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="10">
+            <ScrollViewer>
+                <TextBlock x:Name="LeaderInfoTextBlock" Margin="10" FontFamily="Courier New"
+                          Text="Натисніть 'Згенерувати Клан' для створення клану"/>
+            </ScrollViewer>
+        </Border>
+
+        <TabControl Grid.Row="3" x:Name="DisplayModeTabControl" 
+                   SelectionChanged="DisplayModeTabControl_SelectionChanged" Margin="10">
+            <TabItem Header="Текстове відображення">
+                <ScrollViewer>
+                    <StackPanel x:Name="TextDisplayPanel" Margin="10"/>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Графічне відображення">
+                <ScrollViewer>
+                    <StackPanel x:Name="GraphicDisplayPanel" Margin="10"/>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
