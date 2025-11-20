@@ -1,12 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LAB2
 {
-    // Глава клану (Singleton)
     public sealed class ClanLeader
     {
         private static ClanLeader _instance;

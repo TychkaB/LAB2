@@ -55,10 +55,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="AnimatedUnit.cs" />
     <Compile Include="ClanGenerator.cs" />
     <Compile Include="ClanLeader.cs" />
+    <Compile Include="Command.cs" />
+    <Compile Include="CommandSystem.cs" />
+    <Compile Include="DisplayBridge.cs" />
+    <Compile Include="Mediator.cs" />
+    <Compile Include="UnitDecorators.cs" />
     <Compile Include="Unites.cs" />
     <Compile Include="UnitFactory.cs" />
+    <Compile Include="UnitMovementAnimation.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>

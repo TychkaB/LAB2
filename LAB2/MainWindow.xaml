@@ -1,44 +1,281 @@
 ﻿<Window x:Class="LAB2.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:LAB2"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Генератор кланів" Height="900" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Стилі для кнопок без анімації масштабу -->
+        <Style x:Key="NoScaleButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF3498DB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <!-- Тільки зміна кольору, без масштабу -->
+                    <Setter Property="Background" Value="#FF2980B9"/>
+                    <Setter Property="BorderBrush" Value="#FF21618C"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF5DADE2"/>
+                    <Setter Property="BorderBrush" Value="#FF3498DB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Специфічні стилі для різних типів кнопок -->
+        <Style x:Key="MoveButtonStyle" BasedOn="{StaticResource NoScaleButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#FF27AE60"/>
+            <Setter Property="BorderBrush" Value="#FF229954"/>
+        </Style>
+
+        <Style x:Key="AttackButtonStyle" BasedOn="{StaticResource NoScaleButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#FFE74C3C"/>
+            <Setter Property="BorderBrush" Value="#FFCB4335"/>
+        </Style>
+
+        <Style x:Key="SpecialAttackButtonStyle" BasedOn="{StaticResource NoScaleButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#FF9B59B6"/>
+            <Setter Property="BorderBrush" Value="#FF8E44AD"/>
+        </Style>
+
+        <Style x:Key="StrategyButtonStyle" BasedOn="{StaticResource NoScaleButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="#FF3498DB"/>
+            <Setter Property="BorderBrush" Value="#FF2980B9"/>
+        </Style>
+
+        <!-- Стилі для юнітів -->
+        <Style x:Key="AllyUnitStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stroke" Value="Black"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAlive}" Value="False">
+                    <Setter Property="Width" Value="10"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="Fill" Value="Gray"/>
+                    <Setter Property="Stroke" Value="DarkGray"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="EnemyUnitStyle" TargetType="Ellipse">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stroke" Value="Black"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAlive}" Value="False">
+                    <Setter Property="Width" Value="10"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="Fill" Value="Gray"/>
+                    <Setter Property="Stroke" Value="DarkGray"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- DataTemplate для юнітів -->
+        <DataTemplate x:Key="UnitTemplate">
+            <Grid>
+                <Ellipse x:Name="UnitEllipse"
+                         Width="{Binding UnitSize}"
+                         Height="{Binding UnitSize}"
+                         Fill="{Binding UnitColor}"
+                         Stroke="{Binding UnitBorder}"
+                         StrokeThickness="1.5"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+
+                <!-- Індикатор здоров'я -->
+                <Ellipse Width="6" Height="6" Fill="{Binding HealthColor}"
+                         Canvas.Left="{Binding HealthIndicatorX}" 
+                         Canvas.Top="{Binding HealthIndicatorY}"/>
+
+                <!-- Корона для лідера -->
+                <TextBlock Text="♛" FontSize="20" Foreground="Gold"
+                          FontWeight="Bold" Visibility="{Binding IsLeaderVisibility}"
+                          Canvas.Left="{Binding CrownX}" Canvas.Top="{Binding CrownY}"/>
+
+                <!-- Ім'я юніта -->
+                <TextBlock Text="{Binding ShortName}" FontSize="7" Foreground="White"
+                          FontWeight="Bold" Background="Black" Padding="2,0,2,0"
+                          Canvas.Left="{Binding NameX}" Canvas.Top="{Binding NameY}"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Background="#FFF0F0F0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="2*"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10">
-            <Button x:Name="GenerateClanButton" Content="Згенерувати Клан" 
-                    Click="GenerateClan_Click" Margin="0,0,10,0" Padding="10,5"/>
-            <TextBlock Text="Генератор клану для гри 'Бій Кланів'" 
-                       FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
-        </StackPanel>
+        <!-- Верхня панель -->
+        <Border Grid.Row="0" Background="#FF2C3E50" Padding="10" BorderBrush="#FF34495E" BorderThickness="0,0,0,2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="10">
-            <ScrollViewer>
-                <TextBlock x:Name="LeaderInfoTextBlock" Margin="10" FontFamily="Courier New"
-                          Text="Натисніть 'Згенерувати Клан' для створення клану"/>
-            </ScrollViewer>
+                <Button x:Name="GenerateClanButton" 
+                        Content="🎲 Згенерувати клани" 
+                        Click="GenerateClan_Click" 
+                        Padding="15,8" 
+                        Margin="5"
+                        Background="#FF3498DB"
+                        Foreground="White"
+                        FontWeight="Bold"
+                        BorderBrush="#FF2980B9"
+                        BorderThickness="1"/>
+
+                <TextBlock x:Name="LeaderInfoTextBlock" 
+                          Grid.Column="1"
+                          Margin="20,5" 
+                          VerticalAlignment="Center" 
+                          FontWeight="Bold" 
+                          TextWrapping="Wrap"
+                          Foreground="White"
+                          FontSize="12"
+                          HorizontalAlignment="Center"/>
+
+                <TextBlock Grid.Column="2"
+                          Text="🏰 Битва кланів v2.0"
+                          Foreground="#FFECF0F1"
+                          FontSize="14"
+                          FontWeight="Bold"
+                          VerticalAlignment="Center"/>
+            </Grid>
         </Border>
 
-        <TabControl Grid.Row="3" x:Name="DisplayModeTabControl" 
-                   SelectionChanged="DisplayModeTabControl_SelectionChanged" Margin="10">
-            <TabItem Header="Текстове відображення">
-                <ScrollViewer>
-                    <StackPanel x:Name="TextDisplayPanel" Margin="10"/>
-                </ScrollViewer>
+        <!-- Панель управління -->
+        <Border Grid.Row="1" Background="#FFECF0F1" Padding="10" BorderBrush="#FFBDC3C7" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+
+                <!-- Кнопки руху -->
+                <GroupBox Header="🚶 Рух" Margin="5" Padding="10" BorderBrush="#FF3498DB">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="MoveForwardButton" Content="Вперед" Click="MoveForward_Click" 
+                                Style="{StaticResource MoveButtonStyle}"/>
+                        <Button x:Name="MoveBackButton" Content="Назад" Click="MoveBack_Click" 
+                                Style="{StaticResource MoveButtonStyle}"/>
+                        <Button x:Name="MoveLeftButton" Content="Вліво" Click="MoveLeft_Click" 
+                                Style="{StaticResource MoveButtonStyle}"/>
+                        <Button x:Name="MoveRightButton" Content="Вправо" Click="MoveRight_Click" 
+                                Style="{StaticResource MoveButtonStyle}"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Кнопки атаки -->
+                <GroupBox Header="⚔️ Атака" Margin="5" Padding="10" BorderBrush="#FFE74C3C">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="AttackButton" Content="Атакувати" Click="Attack_Click" 
+                                Style="{StaticResource AttackButtonStyle}"/>
+                        <Button x:Name="SpecialAttackButton" Content="Спец.атака" Click="SpecialAttack_Click" 
+                                Style="{StaticResource SpecialAttackButtonStyle}"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Кнопки стратегії -->
+                <GroupBox Header="🎯 Стратегія" Margin="5" Padding="10" BorderBrush="#FF9B59B6">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="DefendButton" Content="Оборона" Click="Defend_Click" 
+                                Style="{StaticResource StrategyButtonStyle}"/>
+                        <Button x:Name="RetreatButton" Content="Відступ" Click="Retreat_Click" 
+                                Style="{StaticResource StrategyButtonStyle}"/>
+                        <Button x:Name="RegroupButton" Content="Перегрупування" Click="Regroup_Click" 
+                                Style="{StaticResource StrategyButtonStyle}"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Інформація про дії -->
+                <GroupBox Header="📊 Статистика" Margin="5" Padding="10" BorderBrush="#FF1ABC9C">
+                    <StackPanel>
+                        <TextBlock x:Name="ActionInfoTextBlock" 
+                   Text="Оберіть дію..." 
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Center" 
+                   FontWeight="Bold" 
+                   Margin="5" 
+                   Foreground="#FF2C3E50"
+                   MaxHeight="30"/>
+                    </StackPanel>
+                </GroupBox>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Основний вміст -->
+        <TabControl x:Name="DisplayModeTabControl" 
+                   Grid.Row="2" 
+                   Margin="10"
+                   Background="White"
+                   BorderBrush="#FFBDC3C7"
+                   SelectionChanged="DisplayModeTabControl_SelectionChanged">
+
+            <TabItem Header="📝 Текстовий вигляд" FontWeight="Bold">
+                <Border Background="White" Padding="5">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="TextDisplayPanel" Margin="10"/>
+                    </ScrollViewer>
+                </Border>
             </TabItem>
-            <TabItem Header="Графічне відображення">
-                <ScrollViewer>
-                    <StackPanel x:Name="GraphicDisplayPanel" Margin="10"/>
-                </ScrollViewer>
+
+            <TabItem Header="🎮 Анімаційний вигляд" FontWeight="Bold">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Ігрове поле з анімаціями -->
+                    <Border Grid.Row="0" Background="LightBlue" Margin="10" CornerRadius="10">
+                        <Grid>
+                            <!-- Лінія фронту -->
+                            <Line x:Name="BattleLine" X1="400" Y1="0" X2="400" Y2="600"
+                                  Stroke="Red" StrokeThickness="2" StrokeDashArray="5,5"/>
+
+                            <!-- Контейнер для юнітів -->
+                            <Canvas x:Name="GameCanvas" Width="800" Height="600">
+                                <!-- Наші юніти будуть додаватись тут -->
+                                <!-- Ворожі юніти будуть додаватись тут -->
+                            </Canvas>
+
+                            <!-- Заголовок -->
+                            <TextBlock x:Name="BattleTitle" Text="БИТВА КЛАНІВ" 
+                                      FontSize="20" FontWeight="Bold" Foreground="DarkBlue"
+                                      Background="#C0FFFFFF" Padding="10,5" HorizontalAlignment="Center"
+                                      VerticalAlignment="Top" Margin="0,10,0,0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Легенда -->
+                    <Border Grid.Row="1" Background="#F0F0F0" Padding="10" Margin="10,0,10,10" CornerRadius="5">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="🔵 Наші" FontWeight="Bold" Margin="5,0" Foreground="Blue"/>
+                            <TextBlock Text="🔴 Вороги" FontWeight="Bold" Margin="5,0" Foreground="Red"/>
+                            <TextBlock Text="🟢 Живий" FontWeight="Bold" Margin="5,0" Foreground="Green"/>
+                            <TextBlock Text="💀 Мертвий" FontWeight="Bold" Margin="5,0" Foreground="Gray"/>
+                            <TextBlock Text="👑 Лідер" FontWeight="Bold" Margin="5,0" Foreground="Gold"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="📊 Статистика" FontWeight="Bold">
+                <Border Background="White" Padding="5">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="StatsDisplayPanel" Margin="10"/>
+                    </ScrollViewer>
+                </Border>
             </TabItem>
         </TabControl>
     </Grid>

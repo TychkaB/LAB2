@@ -1,13 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static LAB2.Unites;
+﻿
 
 namespace LAB2
 {
-    // Конкретна фабрика юнітів
+    
+        public interface IUnitFactory
+        {
+            Unit CreateWarrior();
+            Unit CreateElf();
+            Unit CreateDwarf();
+        }
+    
     public class UnitFactory : IUnitFactory
     {
         private Warrior _warriorPrototype;
@@ -16,7 +18,6 @@ namespace LAB2
 
         public UnitFactory()
         {
-            // Створюємо прототипи для кожного типу юніта
             _warriorPrototype = new Warrior();
             _elfPrototype = new Elf();
             _dwarfPrototype = new Dwarf();
